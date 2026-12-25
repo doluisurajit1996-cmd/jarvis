@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jarvis AI</title>
+<style>
+  body { background:#000; color:#00e5ff; font-family:Arial; text-align:center; padding:30px 20px; }
+  .circle { width:180px; height:180px; margin:40px auto; border:3px solid #00e5ff; border-radius:50%; box-shadow:0 0 40px #00e5ff, inset 0 0 40px #00e5ff; animation:pulse 2s infinite; }
+  .listening { animation:pulse 0.7s infinite; background:rgba(0,229,255,0.2); }
+  @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.08)} 100%{transform:scale(1)} }
+  h1 { letter-spacing:8px; }
+  button { margin-top:20px; padding:15px 30px; font-size:18px; background:#00e5ff; color:#000; border:none; border-radius:30px; cursor:pointer; }
+  #text { color:#fff; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<div class="circle" id="circle"></div>
+<h1>JARVIS</h1>
+<p id="status">Mic button e chap din ebong bolun...</p>
+<p id="text"></p>
+<button id="mic">🎤 Bolun</button>
+
+<script>
+const micBtn = document.getElementById('mic');
+const status = document.getElementById('status');
+const resultText = document.getElementById('text');
+const circle = document.getElementById('circle');
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.lang = 'bn-BD';
+recognition.interimResults = false;
+
+function speak(text){
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'bn-BD';
+  utterance.pitch = 1;
+  utterance.rate = 1;
+  window.speechSynthesis.speak(utterance);
+  status.innerText = text;
+}
+
+function takeCommand(message){
+  resultText.innerText = "Apni bollen: " + message;
+  message = message.toLowerCase();
+
+  if(message.includes('youtube') || message.includes('ইউটিউব')){
+    speak('ইউটিউব খুলছি স্যার');
+    window.open('https://www.youtube.com','_blank');
+  }
+  else if(message.includes('facebook') || message.includes('ফেসবুক')){
+    speak('ফেসবুক খুলছি স্যার');
+    window.open('https://www.facebook.com','_blank');
+  }
+  else if(message.includes('time') || message.includes('somoy') || message.includes('সময়')){
+    const time = new Date().toLocaleTimeString('bn-BD',{hour:'numeric',minute:'numeric'});
+    speak('এখন সময় ' + time + ' স্যার');
+  }
+  else if(message.includes('date') || message.includes('tarikh') || message.includes('তারিখ')){
+    const date = new Date().toLocaleDateString('bn-BD');
+    speak('আজকের তারিখ ' + date);
+  }
+  else if(message.includes('battery') || message.includes('ব্যাটারি')){
+    navigator.getBattery().then(battery=>{
+      speak('ব্যাটারি লেভেল ' + Math.round(battery.level*100) + ' পার্সেন্ট স্যার');
+    });
+  }
+  else if(message.includes('joke')){
+    const jokes = ['স্যার, একবার এক লোক ডাক্তারের কাছে গেল। ডাক্তার বলল, সমস্যা কি? লোকটা বলল, সমস্যা হলো আমি সব ভুলে যাই। ডাক্তার বলল, কতদিন ধরে? লোকটা বলল, কতদিন ধরে কি?'];
+    speak(jokes[0]);
+  }
+  else if(message.includes('hello') || message.includes('hi') || message.includes('হ্যালো') || message.includes('assalamu')){
+    speak('আসসালামু আলাইকুম স্যার, আমি জার্ভিস। আপনাকে কিভাবে সাহায্য করতে পারি?');
+  }
+  else if(message.includes('kemon acho') || message.includes('কেমন আছো')){
+    speak('আমি একদম ভালো আছি স্যার, ধন্যবাদ। আপনি কেমন আছেন?');
+  }
+  else {
+    const q = message.replace('jarvis','').trim();
+    speak('বুঝেছি স্যার, গুগলে সার্চ করছি');
+    window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank');
+  }
+}
+
+recognition.onresult = (event)=>{
+  const transcript = event.results[0][0].transcript;
+  takeCommand(transcript);
+  circle.classList.remove('listening');
+};
+recognition.onend = ()=>{
+  circle.classList.remove('listening');
+  status.innerText = 'Mic button e chap din ebong bolun...';
+};
+
+micBtn.addEventListener('click', ()=>{
+  recognition.start();
+  circle.classList.add('listening');
+  status.innerText = 'Sir, ami shunchi... bolun';
+});
+</script>
+
+</body>
+</html>
